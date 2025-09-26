@@ -26,9 +26,6 @@ blink_decision last_decision = blink_decision::NONE;
 gyro_d_point* ordered_gp_hist = new gyro_d_point[HISTORY_SIZE];
 void loop() {
   //i2c_loop();
-  if (check_brake()) {
-    serial_send_stop();
-  };
 
   get_gyro_data();
   get_gyro_history(ordered_gp_hist);
@@ -37,15 +34,24 @@ void loop() {
 
   if (last_decision == blink_decision::LEFT) {
       show_arrow_left();
-      serial_send_left();
   } else if (last_decision == blink_decision::RIGHT) {
       show_arrow_right();
-      serial_send_right();
   } else {
       clear_display();
   }
 
   update_led(last_decision);
+
+  cycle_num = (cycle_num + 1) % REBLINK_CYCLE;
+  if (cycle_num == 0) {
+    if (check_brake()) {
+      serial_send_stop();
+    } else if (last_decision == blink_decision::LEFT) {
+        serial_send_left();
+    } else if (last_decision == blink_decision::RIGHT) {
+        serial_send_right();
+    } 
+  }
 
   delay(REMEASURE_TIME);
 }
