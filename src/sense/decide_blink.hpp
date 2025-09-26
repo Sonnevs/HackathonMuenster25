@@ -1,5 +1,8 @@
 #include "sense/gyro.hpp"
 
+
+#if !defined(DECIDE_BLINK_HPP)
+#define DECIDE_BLINK_HPP
 enum blink_decision {
     LEFT,
     RIGHT,
@@ -44,3 +47,5 @@ blink_decision decide_blink(gyro_d_point* history, int size, blink_decision last
 
     return NONE;
 }
+
+#endif // DECIDE_BLINK_HPP
