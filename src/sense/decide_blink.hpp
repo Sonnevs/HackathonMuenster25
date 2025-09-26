@@ -15,9 +15,9 @@ blink_decision decide_blink(gyro_d_point* history, int size, blink_decision last
     const int ACC_Y_OFFSET  = -90;   // vorher im Setup mitteln
 
     // Schwellwerte
-    const int GYRO_TRIGGER = 40;   // wie stark „Drehen“ erkannt wird
-    const int ACC_HOLD     = 40;   // wie stark Neigung halten muss
-    const int ACC_RESET    = 20;   // unterhalb = neutral
+    const int GYRO_TRIGGER = 70;   // wie stark „Drehen“ erkannt wird
+    const int ACC_HOLD     = 60;   // wie stark Neigung halten muss
+    const int ACC_RESET    = 40;   // unterhalb = neutral
 
     // Neueste Messung
     gyro_d_point latestRaw = history[size-1];
@@ -27,11 +27,15 @@ blink_decision decide_blink(gyro_d_point* history, int size, blink_decision last
     // === HOLD-LOGIK ===
     if (last == RIGHT) {
         if (accY < -ACC_RESET) return RIGHT;
-        else return NONE;
+        else{
+            return NONE;
+        } 
     }
     if (last == LEFT) {
         if (accY > ACC_RESET) return LEFT;
-        else return NONE;
+        else{
+            return NONE;
+        } 
     }
 
     // === TRIGGER-LOGIK ===

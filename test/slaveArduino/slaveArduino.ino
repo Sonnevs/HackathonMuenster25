@@ -40,13 +40,13 @@ void loop() {
     lcd.setCursor(0, 0);
     switch(incomingByte){
       case 'R':
-        lcd.print("  ---->>  ---->>");
-        break;
-      case 'L':
         lcd.print("<<----  <<----  ");
         break;
+      case 'L':
+        lcd.print("  ---->>  ---->>");
+        break;
       case 'S':
-        lcd.print("<  <  STOP  >  >");
+        lcd.print("|||||||||||||||||");
         break;
       default: break;
     }
