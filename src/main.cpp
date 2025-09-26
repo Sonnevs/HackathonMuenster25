@@ -37,11 +37,9 @@ void loop() {
 
   if (last_decision == blink_decision::LEFT) {
       show_arrow_left();
-      update_led_state(last_decision);
       serial_send_left();
   } else if (last_decision == blink_decision::RIGHT) {
       show_arrow_right();
-      update_led_state(last_decision);
       serial_send_right();
   } else {
       clear_display();

@@ -11,10 +11,8 @@
 
 blink_decision _state = blink_decision::NONE;
 int timer = 0;
-bool is_on = false;
 
 void blink(){
-
     int led_pin;
     if (_state == blink_decision::NONE){
         return;
@@ -26,21 +24,9 @@ void blink(){
 
     if (timer % (BLINK_RATE * 2) == 0){
         digitalWrite(led_pin, HIGH);
-        is_on = true;
     } else if (timer % (BLINK_RATE * 2) == BLINK_RATE) {
         digitalWrite(led_pin, LOW);
-
-        is_on = false;
     }
-}
-
-void update_led_state(blink_decision decision){
-    if (is_on) {
-        return;
-    }
-
-    _state = decision;
-    timer = 0;
 }
 
 void setup_led() {
@@ -51,8 +37,12 @@ void setup_led() {
 }
 
 void update_led(blink_decision new_state) {
-    _state = new_state;
-    if (_state == blink_decision::NONE){
+    if(_state != new_state){
+        _state = new_state;
+        timer = 0;
+    }
+
+    if (_state == blink_decision::NONE || timer >= IDLE_TURN_OFF){
         digitalWrite(LED_LEFT, LOW);
         digitalWrite(LED_RIGHT, LOW);
         return;
@@ -62,14 +52,8 @@ void update_led(blink_decision new_state) {
         blink();
     }
 
-    if (timer >= IDLE_TURN_OFF) {
-        update_led_state(blink_decision::NONE);
-        return;
-    }
-
     timer++;
 }
-
 
 
 #endif // LED_HPP
