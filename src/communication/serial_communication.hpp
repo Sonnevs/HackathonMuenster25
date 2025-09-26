@@ -1,17 +1,22 @@
 #include <Arduino.h>
 
-void setup() {
+#ifndef SERIAL_COMMUNICATION_HPP
+#define SERIAL_COMMUNICATION_HPP
+
+void serial_setup() {
     Serial.begin(9600);
 }
 
 void serial_send_left() {
-    Serial.println("R");
+    Serial.print('L');
 }
 
 void serial_send_right() {
-    Serial.println("R");
+    Serial.print('R');
 }
 
 void serial_send_stop() {
-    Serial.println("S");
+    Serial.print('S');
 }
+
+#endif // SERIAL_COMMUNICATION_HPP

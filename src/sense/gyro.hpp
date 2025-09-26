@@ -3,55 +3,60 @@
 
 #ifndef GYRO_HPP
 #define GYRO_HPP
-const int MPU=0x68; 
-int16_t AcX,AcY,AcZ,Tmp,GyX,GyY,GyZ;
+const int MPU = 0x68; 
 
-#define history_size 4
+int16_t AcX, AcY, AcZ, Tmp, GyX, GyY, GyZ;
 
+#define HISTORY_SIZE 4
 
 struct gyro_d_point {
     int gyro_y;
     int acc_y;
 };
 
-gyro_d_point gyro_history[history_size];
-int history_index = 0;
+gyro_d_point gyro_history[HISTORY_SIZE];
+int history_index = -1;  
 
-void  gyro_setup(){
+// --- Setup ---
+void gyro_setup() {
     Wire.begin();
     Wire.beginTransmission(MPU);
     Wire.write(0x6B);  
-    Wire.write(0);    
+    Wire.write(0);   
     Wire.endTransmission(true);
 }
 
-gyro_d_point get_gyro_data(){
+// --- Neue Messung einlesen ---
+gyro_d_point get_gyro_data() {
     Wire.beginTransmission(MPU);
     Wire.write(0x3B);  
     Wire.endTransmission(false);
-    Wire.requestFrom(MPU,12,true);
 
-    GyX=Wire.read()<<8|Wire.read();  
-    GyY=Wire.read()<<8|Wire.read();  
-    GyZ=Wire.read()<<8|Wire.read();  
-    
-    AcX=Wire.read()<<8|Wire.read();    
-    AcY=Wire.read()<<8|Wire.read();  
-    AcZ=Wire.read()<<8|Wire.read();  
+    Wire.requestFrom(MPU, 14, true); 
 
-    history_index = (history_index+1) % history_size;
+    AcX = Wire.read()<<8 | Wire.read();    
+    AcY = Wire.read()<<8 | Wire.read();  
+    AcZ = Wire.read()<<8 | Wire.read();  
+
+    Tmp = Wire.read()<<8 | Wire.read(); 
+
+    GyX = Wire.read()<<8 | Wire.read();  
+    GyY = Wire.read()<<8 | Wire.read();  
+    GyZ = Wire.read()<<8 | Wire.read();  
+
+    // In Ringpuffer speichern
+    history_index = (history_index + 1) % HISTORY_SIZE;
     gyro_history[history_index] = {GyY, AcY};
 
-    return gyro_d_point{GyY, AcY};
+    return gyro_history[history_index];
 }
 
-gyro_d_point* get_gyro_history() {
-    // make 0 the oldest entry and history_size-1 the newest
-    gyro_d_point* ordered_history = new gyro_d_point[history_size];
-    for (int i = 0; i < history_size; i++) {
-        int index = (history_index + 1 + i) % history_size;
-        ordered_history[i] = gyro_history[index];
+// --- Zugriff auf History (ältester -> neuester) ---
+void get_gyro_history(gyro_d_point* out_array) {
+    for (int i = 0; i < HISTORY_SIZE; i++) {
+        int idx = (history_index + 1 + i) % HISTORY_SIZE;
+        out_array[i] = gyro_history[idx];
     }
-    return ordered_history;
 }
+
 #endif

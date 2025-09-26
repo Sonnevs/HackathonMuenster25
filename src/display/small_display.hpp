@@ -12,14 +12,12 @@ Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 void setup_display() {
     delay(200);
     if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
-        Serial.println("OLED nicht gefunden!");
         while(1);
     }
     display.clearDisplay();
     display.setTextColor(WHITE);
     display.setTextSize(2);
     display.setCursor(0,0);
-    display.println("Init...");
     display.display();
     delay(200);
 }
