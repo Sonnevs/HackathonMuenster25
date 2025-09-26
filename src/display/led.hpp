@@ -7,7 +7,7 @@
 
 blink_decision state = blink_decision::NONE;
 int timer = 0;
-
+int test = 0;
 
 void setup_led() {
     pinMode(LED_LEFT, OUTPUT);

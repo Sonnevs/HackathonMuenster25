@@ -5,7 +5,7 @@ void setup() {
 }
 
 void serial_send_left() {
-    Serial.println("L");
+    Serial.println("R");
 }
 
 void serial_send_right() {
