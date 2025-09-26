@@ -1,6 +1,8 @@
 #include <Wire.h>
 #include <Arduino.h>
 
+#ifndef GYRO_HPP
+#define GYRO_HPP
 const int MPU=0x68; 
 int16_t AcX,AcY,AcZ,Tmp,GyX,GyY,GyZ;
 
@@ -37,18 +39,7 @@ gyro_d_point get_gyro_data(){
     AcY=Wire.read()<<8|Wire.read();  
     AcZ=Wire.read()<<8|Wire.read();  
 
-//   Serial.print("Accelerometer: ");
-//   Serial.print("X = "); Serial.print(AcX);
-//   Serial.print(" | Y = "); Serial.print(AcY);
-//   Serial.print(" | Z = ");  Serial.println(AcZ); 
-  
-//   Serial.print("Gyroscope: ");
-//   Serial.print("X  = "); Serial.print(GyX);
-//   Serial.print(" | Y = "); Serial.print(GyY);
-//   Serial.print(" | Z = "); Serial.println(GyZ);
-//   Serial.println(" ");
-
-    history_index = (history_index++) % history_size;
+    history_index = (history_index+1) % history_size;
     gyro_history[history_index] = {GyY, AcY};
 
     return gyro_d_point{GyY, AcY};
@@ -63,3 +54,4 @@ gyro_d_point* get_gyro_history() {
     }
     return ordered_history;
 }
+#endif

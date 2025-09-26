@@ -1,5 +1,7 @@
 #include <Adafruit_SSD1306.h>
 
+#ifndef SMALL_DISPLAY_HPP
+#define SMALL_DISPLAY_HPP
 
 // ===== OLED Setup =====
 #define SCREEN_WIDTH 128
@@ -54,3 +56,5 @@ void show_int_value(int value) {
     display.println(value);
     display.display();
 }
+
+#endif
