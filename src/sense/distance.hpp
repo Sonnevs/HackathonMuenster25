@@ -2,7 +2,7 @@
 #include <Arduino.h>
 
 
-int obstacle_detector = 8;
+int obstacle_detector = 13;
 int value;
    
 void distance_setup () {

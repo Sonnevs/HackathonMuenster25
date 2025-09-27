@@ -30,6 +30,7 @@
 #include <Wire.h>
 #include <Arduino.h>
 
+void i2c_loop();
 
 void i2c_setup()
 {
@@ -38,6 +39,9 @@ void i2c_setup()
   Serial.begin(9600);
   while (!Serial);             // Leonardo: wait for serial monitor
   Serial.println("\nI2C Scanner");
+  while (true) {
+    i2c_loop();
+  }
 }
 
 
