@@ -4,10 +4,49 @@
 #ifndef LED_DISPLAY_HPP
 #define LED_DISPLAY_HPP
 
+void draw_pattern(const byte pattern[]);
+
+// Pfeil nach unten (bei dir dann links)
+const byte ARROW_RIGHT[] = {
+    0b00011000,
+    0b00011000,
+    0b00011000,
+    0b00011000,
+    0b00011000,
+    0b01111110,
+    0b00111100,
+    0b00011000
+};
+
+// Pfeil nach oben (bei dir dann rechts)
+const byte ARROW_LEFT[] = {
+    0b00011000,
+    0b00111100,
+    0b01111110,
+    0b00011000,
+    0b00011000,
+    0b00011000,
+    0b00011000,
+    0b00011000
+};
+
+
+// 4x4 Rechteck in der Mitte
+const byte RECT_MIDDLE[] = {
+    0b00000000,
+    0b00000000,
+    0b00111100,
+    0b00100100,
+    0b00100100,
+    0b00111100,
+    0b00000000,
+    0b00000000
+};
+
 // ===== MAX7219 Setup =====
-// Die Pins 11, 13 und 10 sind für DIN, CLK, LOAD (CS) konfiguriert.
+// Die Pins 7, 8 und 6 sind für DIN, CLK, LOAD (CS) konfiguriert.
 // Der letzte Parameter (1) gibt die Anzahl der verketteten Module an.
-LedControl lc = LedControl(11, 13, 10, 1);
+LedControl lc = LedControl(7, 8, 6, 1);
 
 // Muster (Bitmaps) für die 8x8 Matrix
 // Jedes Byte repräsentiert eine Zeile. 1 = LED AN, 0 = LED AUS.
@@ -34,12 +73,6 @@ void clear_display() {
     lc.clearDisplay(0);
 }
 
-void clear_display() {
-    display.clearDisplay();
-    display.display();//wieso da display? oben vorgeschlagen
-}
-
-
 void show_arrow_left() {
     clear_display();
     draw_pattern(ARROW_LEFT);
@@ -47,6 +80,7 @@ void show_arrow_left() {
 
 void show_arrow_right() {
     clear_display();
+    Serial.println("BLINKING Right");
     draw_pattern(ARROW_RIGHT);
 }
 
@@ -62,42 +96,6 @@ void draw_pattern(const byte pattern[]) {
         lc.setRow(0, i, pattern[i]);
     }
 }
-
-// Pfeil nach links (<)
-const byte ARROW_LEFT[] = {
-    0b00000000,
-    0b00010000,
-    0b00101000,
-    0b01000100,
-    0b01000100,
-    0b00101000,
-    0b00010000,
-    0b00000000
-};
-
-// Pfeil nach rechts (>)
-const byte ARROW_RIGHT[] = {
-    0b00000000,
-    0b00001000,
-    0b00010100,
-    0b00100010,
-    0b00100010,
-    0b00010100,
-    0b00001000,
-    0b00000000
-};
-
-// 4x4 Rechteck in der Mitte
-const byte RECT_MIDDLE[] = {
-    0b00000000,
-    0b00000000,
-    0b00111100,
-    0b00100100,
-    0b00100100,
-    0b00111100,
-    0b00000000,
-    0b00000000
-};
 
 
 #endif
