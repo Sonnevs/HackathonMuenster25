@@ -1,8 +1,8 @@
 #include <Adafruit_SSD1306.h>
 #include <LedControl.h>
 
-#ifndef SMALL_DISPLAY_HPP
-#define SMALL_DISPLAY_HPP
+#ifndef LED_DISPLAY_HPP
+#define LED_DISPLAY_HPP
 
 // ===== MAX7219 Setup =====
 // Die Pins 11, 13 und 10 sind für DIN, CLK, LOAD (CS) konfiguriert.
@@ -101,11 +101,4 @@ const byte RECT_MIDDLE[] = {
 
 
 #endif
-
-
-
-
-
-
-
 
