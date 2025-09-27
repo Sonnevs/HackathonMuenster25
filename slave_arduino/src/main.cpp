@@ -23,7 +23,7 @@
 
 #define SQUARE_CHAR 0
 
-byte customChar[] = {
+byte square_char[] = {
   B11111,
   B11111,
   B11111,
@@ -43,7 +43,7 @@ char incomingByte = 0;
 void setup() {
   // set up the LCD's number of columns and rows:
   lcd.begin(16, 2);
-  lcd.createChar(SQUARE_CHAR, customChar);
+  lcd.createChar(SQUARE_CHAR, square_char);
 
   // Print a message to the LCD.
   lcd.print("hello, world!");
@@ -57,7 +57,7 @@ void blink(bool left, bool right, bool stop){
     for(int x = 0; x < 16; x++){
       if (x < BLINKER_WIDTH && right){
         lcd.write(byte(SQUARE_CHAR));
-      } else if (x > 16 - BLINKER_WIDTH && left){
+      } else if (x > 16 - BLINKER_WIDTH - 1 && left){
         lcd.write(byte(SQUARE_CHAR));
       } else if (x > BLINKER_WIDTH && x < 16 - BLINKER_WIDTH && stop){
         lcd.write(byte(SQUARE_CHAR));
