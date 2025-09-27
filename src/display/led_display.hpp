@@ -80,7 +80,6 @@ void show_arrow_left() {
 
 void show_arrow_right() {
     clear_display();
-    Serial.println("BLINKING Right");
     draw_pattern(ARROW_RIGHT);
 }
 

@@ -7,7 +7,7 @@ const int MPU = 0x68;
 
 int16_t AcX, AcY, AcZ, Tmp, GyX, GyY, GyZ;
 
-#define HISTORY_SIZE 4
+#define HISTORY_SIZE 10
 
 struct gyro_d_point {
     int gyro_y;

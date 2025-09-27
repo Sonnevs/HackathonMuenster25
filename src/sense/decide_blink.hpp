@@ -10,48 +10,77 @@ enum blink_decision {
     NONE
 };
 
+template<typename T>
+void swap(T& a, T& b) {
+    T temp = a;
+    a = b;
+    b = temp;
+}
 
 blink_decision decide_blink(gyro_d_point* history, int size, blink_decision last) {
-    // empirisch ermittelte Center
+    // empirische Centerwerte
     const int GYRO_Y_OFFSET = -90;
     const int ACC_Y_OFFSET  = -160;
 
-    // Trigger Schwellenwerte
-    const int GYRO_TRIGGER_START = 80; // Kurvenstart
-    const int ACC_HOLD_START     = 120;
-    const int GYRO_TRIGGER_STOP  = 50; // Kurvenende
-    const int ACC_HOLD_STOP      = 70;
+    // Trigger-Schwellen
+    const int GYRO_TRIGGER_START = 90;   // starker Lenkimpuls
+    const int ACC_HOLD_START     = 140;  // deutliche Schräglage
+    const int ACC_HOLD_STOP      = 80;   // kleinere Schräglage reicht zum Halten
 
-    gyro_d_point latest = history[size-1];
-    int gyroY = latest.gyro_y - GYRO_Y_OFFSET;
-    int accY  = latest.acc_y  - ACC_Y_OFFSET;
+    // ---- Median für Ausreißer-Schutz ----
+    int gyroVals[10];
+    int accVals[10];
+    int count = min(size, 10);
+    for (int i=0; i<count; i++) {
+        gyroVals[i] = history[size-1-i].gyro_y - GYRO_Y_OFFSET;
+        accVals[i]  = history[size-1-i].acc_y  - ACC_Y_OFFSET;
+    }
+    // einfacher Median (sortieren)
+    for (int i=0; i<count-1; i++) {
+        for (int j=i+1; j<count; j++) {
+            if (gyroVals[i] > gyroVals[j]) swap(gyroVals[i], gyroVals[j]);
+            if (accVals[i]  > accVals[j])  swap(accVals[i], accVals[j]);
+        }
+    }
+    int medianGyro = gyroVals[count/2];
+    int medianAcc  = accVals[count/2];
 
-    // === HOLD LOGIK ===
+    // ---- Gewichteter Mittelwert ----
+    long gyroSum=0, accSum=0, weightSum=0;
+    for (int i=0; i<count; i++) {
+        int gyro = history[size-1-i].gyro_y - GYRO_Y_OFFSET;
+        int acc  = history[size-1-i].acc_y  - ACC_Y_OFFSET;
+
+        // Ausreißer ignorieren
+        if (abs(gyro - medianGyro) > 200) continue;
+
+        int w = (i < 2) ? 3 : (i < 5 ? 2 : 1); // neueste Werte stärker
+        gyroSum += gyro * w;
+        accSum  += acc * w;
+        weightSum += w;
+    }
+    int avgGyro = (weightSum>0) ? gyroSum/weightSum : 0;
+    int avgAcc  = (weightSum>0) ? accSum/weightSum : 0;
+
+    // ---- HOLD-Logik ----
     if (last == LEFT) {
-        if (accY < ACC_HOLD_STOP) return LEFT; // noch halten
+        if (avgAcc > ACC_HOLD_STOP) return LEFT;
         else return NONE;
     }
     if (last == RIGHT) {
-        if (accY > -ACC_HOLD_STOP) return RIGHT;
+        if (avgAcc < -ACC_HOLD_STOP) return RIGHT;
         else return NONE;
     }
 
-    // === TRIGGER LOGIK ===
-    // Letzte 3 Messungen prüfen
-    for (int i = size-3; i < size; i++) {
-        int gyro = history[i].gyro_y - GYRO_Y_OFFSET;
-        int acc  = history[i].acc_y  - ACC_Y_OFFSET;
-
-        if (gyro > GYRO_TRIGGER_START && acc > ACC_HOLD_START) {
-            if (last != RIGHT) return LEFT; // direkter Wechsel blockiert
-        }
-        if (gyro < -GYRO_TRIGGER_START && acc < -ACC_HOLD_START) {
-            if (last != LEFT) return RIGHT;
-        }
+    // ---- TRIGGER-Logik ----
+    if (avgGyro > GYRO_TRIGGER_START && avgAcc > ACC_HOLD_START) {
+        if (last != RIGHT) return LEFT;  // blocke Sofortwechsel
+    }
+    if (avgGyro < -GYRO_TRIGGER_START && avgAcc < -ACC_HOLD_START) {
+        if (last != LEFT) return RIGHT;
     }
 
     return NONE;
 }
-
 
 #endif // DECIDE_BLINK_HPP
