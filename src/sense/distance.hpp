@@ -8,7 +8,6 @@ int value;
 void distance_setup () {
   pinMode(obstacle_detector, INPUT);
   Serial.begin(9600);
-  Serial.println("KY-032 Obstacle detection");
 }
    
 bool check_brake () {

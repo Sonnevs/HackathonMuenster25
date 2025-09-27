@@ -60,8 +60,8 @@ void loop() {
   } else if (last_decision == blink_decision::RIGHT) {
       show_arrow_right();
   } else {
-      //clear_display();
-      show_rect_in_middle();
+      clear_display();
+      //show_rect_in_middle();
   }
 
   update_led(last_decision);

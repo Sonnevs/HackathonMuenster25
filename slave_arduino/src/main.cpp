@@ -70,7 +70,9 @@ void blink(bool left, bool right, bool stop){
 
 void loop() {
   if (Serial.available() > 0) {
-    incomingByte = Serial.read();
+    while(Serial.available() > 0) {
+      incomingByte = Serial.read();
+    }
     Serial.print(incomingByte);
 
     bool stop = false;
