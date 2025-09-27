@@ -59,7 +59,7 @@ void blink(bool left, bool right, bool stop){
         lcd.write(byte(SQUARE_CHAR));
       } else if (x > 15 - BLINKER_WIDTH && left){
         lcd.write(byte(SQUARE_CHAR));
-      } else if (x > BLINKER_WIDTH && x < 16 - BLINKER_WIDTH && stop){
+      } else if (x > BLINKER_WIDTH && x < 15 - BLINKER_WIDTH && stop){
         lcd.write(byte(SQUARE_CHAR));
       } else {
         lcd.print(" ");
@@ -90,7 +90,7 @@ void loop() {
 
     blink(left, right, stop);
     delay(500);
-    blink(false, false, false);
+    blink(false, false, stop);
     delay(250);
   }
 }
