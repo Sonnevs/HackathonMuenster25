@@ -1,7 +1,7 @@
 #include <Arduino.h>
 #include "sense/i2c_scanner.hpp"
 #include "sense/gyro.hpp"
-#include "display/small_display.hpp"
+#include "display/led_display.hpp"
 #include "sense/decide_blink.hpp"
 #include "sense/distance.hpp"
 #include "display/led.hpp"
@@ -16,7 +16,6 @@ int cycle_num = 0;
 // Testkommentar
 void setup() {
   Serial.begin(9600);
-  i2c_setup();
   setup_led();
   gyro_setup();
   setup_display();
@@ -44,7 +43,7 @@ void loop() {
 
   get_gyro_data();
   get_gyro_history(ordered_gp_hist);
-  printGyroHistory(ordered_gp_hist, HISTORY_SIZE);
+  // printGyroHistory(ordered_gp_hist, HISTORY_SIZE);
 
 
 
@@ -61,7 +60,8 @@ void loop() {
   } else if (last_decision == blink_decision::RIGHT) {
       show_arrow_right();
   } else {
-      clear_display();
+      //clear_display();
+      show_rect_in_middle();
   }
 
   update_led(last_decision);
