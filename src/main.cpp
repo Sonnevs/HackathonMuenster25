@@ -15,11 +15,24 @@ int cycle_num = 0;
 // Testkommentar
 void setup() {
   Serial.begin(9600);
-  //i2c_setup();
+  i2c_setup();
   setup_led();
   gyro_setup();
   setup_display();
   distance_setup();
+}
+
+
+void printGyroHistory(gyro_d_point* hist, int size) {
+    Serial.println("Gyro History:");
+    for (int i = 0; i < size; i++) {
+        Serial.print("Index ");
+        Serial.print(i);
+        Serial.print(": Gyro Y = ");
+        Serial.print(hist[i].gyro_y);
+        Serial.print(", Acc Y = ");
+        Serial.println(hist[i].acc_y);
+    }
 }
 
 blink_decision last_decision = blink_decision::NONE;
@@ -29,6 +42,9 @@ void loop() {
 
   get_gyro_data();
   get_gyro_history(ordered_gp_hist);
+  printGyroHistory(ordered_gp_hist, HISTORY_SIZE);
+
+
 
   last_decision = decide_blink(ordered_gp_hist, HISTORY_SIZE, last_decision);
 

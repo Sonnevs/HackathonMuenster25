@@ -40,14 +40,6 @@ void loop() {
     switch(incomingByte){
       case 'R':
         millis_since_last_valid = millis();
-        lcd.print("  ---->>  ---->>");
-        delay(500);
-        lcd.setCursor(0, 0);
-        lcd.print("                ");
-        delay(250);
-        break;
-      case 'L':
-        millis_since_last_valid = millis();
         lcd.print("<<----  <<----  ");
         delay(500);
         lcd.setCursor(0, 0);
@@ -55,12 +47,17 @@ void loop() {
         delay(250);
         break;
       case 'L':
+        millis_since_last_valid = millis();
         lcd.print("  ---->>  ---->>");
+        delay(500);
+        lcd.setCursor(0, 0);
+        lcd.print("                ");
+        delay(250);
         break;
       case 'S':
         millis_since_last_valid = millis();
-        lcd.print("<  <  STOP  >  >");
-        delay(250);
+        lcd.print("||||||||||||||||");
+        delay(500);
         lcd.setCursor(0, 0);
         lcd.print("                ");
         delay(250);
