@@ -34,7 +34,7 @@ byte square_char[] = {
   B11111
 };
 
-#define BLINKER_WIDTH 4
+#define BLINKER_WIDTH 3
 
 const int rs = 12, en = 11, d4 = 5, d5 = 4, d6 = 3, d7 = 2;
 LiquidCrystal lcd(rs, en, d4, d5, d6, d7);
@@ -57,9 +57,9 @@ void blink(bool left, bool right, bool stop){
     for(int x = 0; x < 16; x++){
       if (x < BLINKER_WIDTH && right){
         lcd.write(byte(SQUARE_CHAR));
-      } else if (x > 16 - BLINKER_WIDTH - 1 && left){
+      } else if (x > 15 - BLINKER_WIDTH && left){
         lcd.write(byte(SQUARE_CHAR));
-      } else if (x > BLINKER_WIDTH && x < 16 - BLINKER_WIDTH && stop){
+      } else if (x > BLINKER_WIDTH && x < 15 - BLINKER_WIDTH && stop){
         lcd.write(byte(SQUARE_CHAR));
       } else {
         lcd.print(" ");
@@ -70,7 +70,7 @@ void blink(bool left, bool right, bool stop){
 
 void loop() {
   if (Serial.available() > 0) {
-    while(Serial.available > 0) {
+    while(Serial.available() > 0) {
       incomingByte = Serial.read();
     }
     Serial.print(incomingByte);
@@ -90,7 +90,7 @@ void loop() {
 
     blink(left, right, stop);
     delay(500);
-    blink(false, false, false);
+    blink(false, false, stop);
     delay(250);
   }
 }
