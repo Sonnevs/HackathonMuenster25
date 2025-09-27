@@ -5,6 +5,7 @@
 #include "sense/decide_blink.hpp"
 #include "sense/distance.hpp"
 #include "display/led.hpp"
+#include "input/blinker_buttons.hpp"
 
 #define REMEASURE_TIME 250
 #define REBLINK_CYCLE 3
@@ -20,6 +21,7 @@ void setup() {
   gyro_setup();
   setup_display();
   distance_setup();
+  setup_buttons();
 }
 
 
@@ -46,7 +48,13 @@ void loop() {
 
 
 
-  last_decision = decide_blink(ordered_gp_hist, HISTORY_SIZE, last_decision);
+  blink_decision button_decision = check_buttons();
+  if (button_decision != blink_decision::NONE){
+    last_decision = button_decision;
+  } else {
+    last_decision = decide_blink(ordered_gp_hist, HISTORY_SIZE, last_decision);
+  }
+
 
   if (last_decision == blink_decision::LEFT) {
       show_arrow_left();
