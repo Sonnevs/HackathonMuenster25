@@ -20,6 +20,22 @@
 
 // initialize the library by associating any needed LCD interface pin
 // with the arduino pin number it is connected to
+
+#define SQUARE_CHAR 0
+
+byte customChar[] = {
+  B11111,
+  B11111,
+  B11111,
+  B11111,
+  B11111,
+  B11111,
+  B11111,
+  B11111
+};
+
+#define BLINKER_WIDTH 2
+
 const int rs = 12, en = 11, d4 = 5, d5 = 4, d6 = 3, d7 = 2;
 LiquidCrystal lcd(rs, en, d4, d5, d6, d7);
 int  millis_since_last_valid;    
@@ -27,43 +43,52 @@ char incomingByte = 0;
 void setup() {
   // set up the LCD's number of columns and rows:
   lcd.begin(16, 2);
+  lcd.createChar(SQUARE_CHAR, customChar);
+
   // Print a message to the LCD.
   lcd.print("hello, world!");
   Serial.begin(9600);
+
+}
+
+void blink(bool left, bool right, bool stop){
+  for(int y = 0; y < 2; y++){
+    lcd.setCursor(0, y);
+    for(int x = 0; x < 16; x++){
+      if (x < BLINKER_WIDTH && right){
+        lcd.write(byte(SQUARE_CHAR));
+      } else if (x > 16 - BLINKER_WIDTH && left){
+        lcd.write(byte(SQUARE_CHAR));
+      } else if (x > BLINKER_WIDTH && x < 16 - BLINKER_WIDTH && stop){
+        lcd.write(byte(SQUARE_CHAR));
+      } else {
+        lcd.print(" ");
+      }
+    }
+  }
 }
 
 void loop() {
-
   if (Serial.available() > 0) {
     incomingByte = Serial.read();
     Serial.print(incomingByte);
-    lcd.setCursor(0, 0);
-    switch(incomingByte){
-      case 'R':
-        millis_since_last_valid = millis();
-        lcd.print("  ---->>  ---->>");
-        delay(500);
-        lcd.setCursor(0, 0);
-        lcd.print("                ");
-        delay(250);
-        break;
-      case 'L':
-        millis_since_last_valid = millis();
-        lcd.print("<<----  <<----  ");
-        delay(500);
-        lcd.setCursor(0, 0);
-        lcd.print("                ");
-        delay(250);
-        break;
-      case 'S':
-        millis_since_last_valid = millis();
-        lcd.print("<  <  STOP  >  >");
-        delay(250);
-        lcd.setCursor(0, 0);
-        lcd.print("                ");
-        delay(250);
-        break;
-      default: break;
+
+    bool stop = false;
+    bool left = false;
+    bool right = false;
+    if (incomingByte == 'l' || incomingByte == 'r' || incomingByte == 'S') {
+      stop = true;
     }
+    if (incomingByte == 'L' || incomingByte == 'l'){
+      left = true;
+    }
+    if (incomingByte == 'R' || incomingByte == 'r'){
+      right = true;
+    }
+
+    blink(left, right, stop);
+    delay(500);
+    blink(false, false, false);
+    delay(250);
   }
 }
