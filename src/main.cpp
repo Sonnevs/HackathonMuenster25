@@ -53,7 +53,13 @@ void loop() {
   cycle_num = (cycle_num + 1) % REBLINK_CYCLE;
   if (cycle_num == 0) {
     if (check_brake()) {
-      serial_send_stop();
+      if (last_decision == blink_decision::LEFT){
+        serial_send_left_stop();
+      } else if (last_decision == blink_decision::RIGHT){
+        serial_send_right_stop();
+      } else {
+        serial_send_stop();
+      }
     } else if (last_decision == blink_decision::LEFT) {
         serial_send_left();
     } else if (last_decision == blink_decision::RIGHT) {

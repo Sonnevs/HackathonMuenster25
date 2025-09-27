@@ -19,4 +19,12 @@ void serial_send_stop() {
     Serial.print('S');
 }
 
+void serial_send_left_stop(){
+    Serial.print('l');
+}
+
+void serial_send_right_stop(){
+    Serial.print('r');
+}
+
 #endif // SERIAL_COMMUNICATION_HPP

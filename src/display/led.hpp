@@ -4,7 +4,6 @@
 #define LED_LEFT 2
 #define LED_RIGHT 3
 #define BLINK_RATE 2
-#define IDLE_TURN_OFF 40
 
 #if !defined(LED_HPP)
 #define LED_HPP
@@ -22,10 +21,12 @@ void blink(){
         led_pin = LED_RIGHT;
     }
 
+
     if (timer % (BLINK_RATE * 2) == 0){
         digitalWrite(led_pin, HIGH);
     } else if (timer % (BLINK_RATE * 2) == BLINK_RATE) {
-        digitalWrite(led_pin, LOW);
+        digitalWrite(LED_LEFT, LOW);
+        digitalWrite(LED_RIGHT, LOW);
     }
 }
 
@@ -42,7 +43,7 @@ void update_led(blink_decision new_state) {
         timer = 0;
     }
 
-    if (_state == blink_decision::NONE || timer >= IDLE_TURN_OFF){
+    if (_state == blink_decision::NONE){
         digitalWrite(LED_LEFT, LOW);
         digitalWrite(LED_RIGHT, LOW);
         return;
